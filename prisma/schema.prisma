@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  password      String
+  name          String
+  avatar        String        @default("👤")
+  level         String        @default("注册会员")
+  bio           String?
+  phone         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  conversations Conversation[]
+  equipments    UserEquipment[]
+  trails        TrailRecord[]
+  challenges    Challenge[]
+  bodyMetrics   BodyMetric[]
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agent     String
+  messages  Message[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  createdAt      DateTime     @default(now())
+  
+  @@index([conversationId])
+}
+
+model UserEquipment {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  category    String
+  brand       String?
+  price       Float?
+  purchaseDate DateTime?
+  status      String   @default("拥有")
+  notes       String?
+  createdAt   DateTime @default(now())
+  
+  @@index([userId])
+}
+
+model TrailRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  location    String?
+  distance    Float?
+  duration    Int?
+  elevation   Int?
+  difficulty  String?
+  date        DateTime
+  notes       String?
+  gpxData     String?
+  photos      String?
+  createdAt   DateTime @default(now())
+  
+  @@index([userId])
+}
+
+model Challenge {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mountainName String
+  location    String?
+  altitude    Int?
+  difficulty  String?
+  status      String   @default("计划中")
+  startDate   DateTime?
+  endDate     DateTime?
+  notes       String?
+  createdAt   DateTime @default(now())
+  
+  @@index([userId])
+}
+
+model BodyMetric {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  height      Float?
+  weight      Float?
+  age         Int?
+  fitnessLevel String?
+  experience   String?
+  healthNotes  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([userId])
+}

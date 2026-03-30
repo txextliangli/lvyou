@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>徒步中国 - 您的专业徒步助手</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@antdv/ant-design/icons@5.4.0/dist/iconfont.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            height: 95vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+             overflow: hidden;
+           }
+
+         .sidebar {
+             width: 320px;
+             background: #f5f5f5;
+             border-right: 1px solid #e0e0e0;
+             display: flex;
+             flex-direction: column;
+             overflow-y: auto;
+         }
+
+         .sidebar::-webkit-scrollbar {
+             width: 6px;
+         }
+
+         .sidebar::-webkit-scrollbar-thumb {
+             background: #ccc;
+             border-radius: 3px;
+         }
+
+           .sidebar-top {
+               padding: 15px;
+               border-bottom: 1px solid #e0e0e0;
+           }
+
+           .user-info-mini {
+               display: flex;
+               align-items: center;
+               gap: 12px;
+               padding: 10px;
+               background: white;
+               border-radius: 10px;
+               cursor: pointer;
+               transition: all 0.2s;
+           }
+
+           .user-info-mini:hover {
+               background: #f0f4ff;
+           }
+
+           .mini-avatar {
+               width: 40px;
+               height: 40px;
+               border-radius: 20px;
+               background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+               display: flex;
+               align-items: center;
+               justify-content: center;
+               color: white;
+               font-size: 18px;
+               font-weight: bold;
+           }
+
+           .mini-info {
+               flex: 1;
+               overflow: hidden;
+           }
+
+           .mini-name {
+               font-size: 14px;
+               font-weight: 600;
+               color: #333;
+               white-space: nowrap;
+               overflow: hidden;
+               text-overflow: ellipsis;
+           }
+
+           .mini-meta {
+               font-size: 11px;
+               color: #666;
+           }
+
+            .mini-arrow {
+                color: #ccc;
+            }
+
+           .agent-selector {
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              padding: 15px;
+          }
+
+        .agent-tab {
+            padding: 15px;
+            border: none;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .agent-tab:hover {
+            background: #e8f4ff;
+            transform: translateX(5px);
+        }
+
+        .agent-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .agent-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .agent-desc {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .system-status {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.connected {
+            background: #52c41a;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .message-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .user .avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .agent .avatar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .message-content {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .agent .message-content {
+            border-bottom-left-radius: 4px;
+        }
+
+        .input-area {
+            padding: 25px 30px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            resize: none;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.6;
+            max-height: 200px;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-actions {
+            position: absolute;
+            right: 10px;
+            top: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .features-panel {
+            padding: 20px;
+            background: #fff9f0;
+            border-top: 2px solid #ffd591;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .feature-item {
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .feature-item:hover {
+            background: #fff0f6;
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .ai-config-panel {
+            padding: 15px 20px;
+            background: #f0f4ff;
+            border-top: 1px solid #d0e1ff;
+        }
+
+        .ai-config-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 13px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .ai-config-toggle:hover {
+            background: #f0f4ff;
+        }
+
+        .ai-config-content {
+            margin-top: 10px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .config-item {
+            margin-bottom: 12px;
+        }
+
+        .config-item label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .config-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .config-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .config-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .config-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .help-text {
+            display: block;
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .api-info {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .api-url, .api-key-env {
+            font-size: 11px;
+            color: #666;
+            margin: 4px 0;
+            word-break: break-all;
+        }
+
+        .api-url strong, .api-key-env strong {
+            color: #333;
+        }
+
+        .quick-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            padding: 6px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #5a6ed6;
+        }
+
+        .tools-panel {
+            padding: 15px 20px;
+            background: #f9f9f9;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+        }
+
+        .tool-btn {
+            padding: 10px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 20px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1s infinite;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .tools-panel .panel-header h3,
+        .knowledge-base .panel-header h3 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @keyframes typing {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .knowledge-base {
+            padding: 15px 20px;
+            background: #e8f5e9;
+            border-top: 1px solid #a5d6a7;
+        }
+
+        .kb-item {
+            font-size: 12px;
+            color: #2e7d32;
+            margin-bottom: 8px;
+        }
+
+        .kb-item span {
+            font-weight: 600;
+        }
+
+        .knowledge-base .kb-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .knowledge-base .kb-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            background: white;
+            border-radius: 6px;
+            font-size: 11px;
+             color: #555;
+             transition: all 0.2s;
+         }
+
+         .knowledge-base .kb-item:hover {
+             background: #f5f5f5;
+             transform: translateY(-2px);
+         }
+
+         .knowledge-base .kb-icon {
+             width: 32px;
+             height: 32px;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             background: #e8f5e9;
+             border-radius: 8px;
+             margin-bottom: 6px;
+             font-size: 16px;
+             color: #2e7d32;
+         }
+
+         .knowledge-base .kb-count {
+             font-size: 12px;
+             font-weight: 600;
+             color: #333;
+         }
+
+         .knowledge-base .kb-count span {
+             font-size: 14px;
+             color: #667eea;
+         }
+
+         .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .overlay.open { display: block; }
+
+        .sidebar-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 1001;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu.open {
+            transform: translateX(0);
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .menu-section {
+            margin-bottom: 30px;
+        }
+
+        .menu-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .menu-item {
+            padding: 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-item:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .menu-item .item-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #f5f5f5;
+        }
+
+        .menu-item .item-info {
+            flex: 1;
+        }
+
+        .item-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .item-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .menu-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .action-btn.primary {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .action-btn.secondary {
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: 98vh;
+                border-radius: 0;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            .sidebar-top {
+                padding: 10px;
+            }
+            .user-info-mini {
+                padding: 8px;
+            }
+            .mini-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+            .mini-name {
+                font-size: 13px;
+            }
+            .mini-meta {
+                font-size: 10px;
+            }
+            .mini-arrow {
+                font-size: 16px;
+            }
+            .agent-selector {
+                padding: 10px;
+            }
+            .agent-tab {
+                padding: 12px;
+                gap: 8px;
+            }
+            .agent-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+            .agent-name {
+                font-size: 13px;
+            }
+            .agent-desc {
+                font-size: 11px;
+            }
+            .features-panel {
+                padding: 15px;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .feature-item {
+                padding: 10px;
+                min-height: 70px;
+            }
+            .feature-icon {
+                width: 28px;
+                height: 28px;
+                margin-bottom: 6px;
+            }
+            .feature-label {
+                font-size: 11px;
+            }
+            .tools-panel {
+                padding: 10px;
+            }
+            .tools-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            .tool-btn {
+                padding: 8px;
+                font-size: 11px;
+            }
+            .main-content {
+                height: auto;
+            }
+            .chat-header {
+                padding: 15px 20px;
+            }
+             .header-title {
+                 font-size: 18px;
+             }
+             .chat-area {
+                 padding: 20px;
+             }
+             .message-content {
+                font-size: 14px;
+            }
+            .input-area {
+                padding: 15px 20px;
+            }
+            .send-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 16px;
+            }
+             .knowledge-base {
+                 padding: 10px 15px;
+             }
+             .knowledge-base span {
+                 font-size: 11px;
+             }
+             .knowledge-base .kb-grid {
+                 grid-template-columns: repeat(2, 1fr);
+                 gap: 8px;
+             }
+             .knowledge-base .kb-item {
+                 padding: 6px 2px;
+                 font-size: 10px;
+             }
+             .knowledge-base .kb-icon {
+                 width: 28px;
+                 height: 28px;
+                 font-size: 14px;
+             }
+            .sidebar-menu {
+                width: 100%;
+                padding: 15px;
+            }
+            .menu-header h2 {
+                font-size: 16px;
+            }
+            .close-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 20px;
+            }
+            .menu-section h3 {
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+            .menu-item {
+                padding: 12px;
+                gap: 10px;
+            }
+            .item-title {
+                font-size: 13px;
+            }
+            .item-desc {
+                font-size: 11px;
+            }
+        }
+
+        .svg-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .agent-icon svg,
+        .feature-icon svg,
+        .item-icon svg,
+        .menu-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-top">
+                <div class="user-info-mini" onclick="showMainMenu()">
+                    <div class="mini-avatar" id="userAvatar">
+                        <svg class="svg-icon" viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </div>
+                    <div class="mini-info">
+                        <div class="mini-name" id="userName">用户</div>
+                        <div class="mini-meta" id="userLevel">白银会员</div>
+                    </div>
+                    <div class="mini-arrow">
+                        <svg class="svg-icon" viewBox="0 0 24 24">
+                            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-selector">
+                <div class="agent-tab active" onclick="switchAgent('planner')">
+                    <div class="agent-icon">
+                        <svg class="svg-icon" viewBox="0 0 24 24">
+                            <path d="M12 2L2 12h3v8h6v-6h2v6h6v-8h3L12 2zm0 18c-3.31 0-6-2.69-6-6 0-3.31 2.69-6 6-6s6 2.69 6 6c-3.31 0-6-2.69-6-6z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="agent-name">徒步行程规划师</div>
+                        <div class="agent-desc">路线设计 · 行程安排 · 风险评估</div>
+                    </div>
+                </div>
+
+                <div class="agent-tab" onclick="switchAgent('客服')">
+                    <div class="agent-icon">
+                        <svg class="svg-icon" viewBox="0 0 24 24">
+                            <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 11H7V9h2v2zm4 0h-2V9h2v2zm4 0h-2V9h2v2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="agent-name">24小时智能客服</div>
+                        <div class="agent-desc">即时问答 · 订单咨询 · 服务支持</div>
+                    </div>
+                </div>
+
+                <div class="agent-tab" onclick="switchAgent('装备顾问')">
+                    <div class="agent-icon">
+                        <svg class="svg-icon" viewBox="0 0 24 24">
+                            <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="agent-name">装备推荐顾问</div>
+                        <div class="agent-desc">装备匹配 · 品牌推荐 · 购物指南</div>
+                    </div>
+                </div>
+
+                <div class="agent-tab" onclick="switchAgent('安全专家')">
+                    <div class="agent-icon">
+                        <svg class="svg-icon" viewBox="0 0 24 24">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="agent-name">徒步安全专家</div>
+                        <div class="agent-desc">风险预警 · 应急处理 · 保险咨询</div>
+                    </div>
+                </div>
+
+                <div class="agent-tab" onclick="switchAgent('社群助理')">
+                    <div class="agent-icon">
+                        <svg class="svg-icon" viewBox="0 0 24 24">
+                            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="agent-name">社群互动助理</div>
+                        <div class="agent-desc">活动组织 · 社群运营 · 会员管理</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ai-config-panel">
+                <div class="ai-config-toggle" onclick="toggleAIConfig()">
+                    <span>⚙️ AI模型配置</span>
+                    <span id="aiConfigToggleIcon">▼</span>
+                </div>
+                <div class="ai-config-content" id="aiConfigContent" style="display: none;">
+                    <div class="config-item">
+                        <label>模型提供商:</label>
+                        <select id="aiProviderSelect" onchange="updateAIModelList(this.value)" class="config-select">
+                            <option value="qwen">通义千问 Qwen</option>
+                            <option value="zhipu">ChatGLM 智谱AI</option>
+                            <option value="openai">OpenAI GPT</option>
+                            <option value="deepseek">深度求索 DeepSeek</option>
+                            <option value="baichuan">百川智能</option>
+                            <option value="xunfei">讯飞星火</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label>模型名称:</label>
+                        <select id="aiModelSelect" class="config-select">
+                            <option value="qwen-plus">Qwen-Plus</option>
+                            <option value="qwen-max">Qwen-Max</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label>API Key:</label>
+                        <input type="password" id="apiKeyInput" placeholder="请输入 API Key" class="config-input" />
+                        <span class="help-text">Key保存在浏览器本地，仅用于调用模型API</span>
+                    </div>
+                    <div class="quick-actions">
+                        <button class="action-btn" onclick="saveAIConfig()">保存配置</button>
+                        <button class="action-btn" onclick="resetAIConfig()">恢复默认</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-panel">
+                <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 10px;">快速功能</h3>
+                <div class="features-grid">
+                    <div class="feature-item" onclick="quickAction('热门路线')">
+                        <svg class="svg-icon feature-icon" viewBox="0 0 24 24">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13 9-13 9-13 9 6 9 13z"/>
+                            <path d="M12 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+                        </svg>
+                        <span class="feature-label">热门路线</span>
+                    </div>
+                    <div class="feature-item" onclick="quickAction('天气查询')">
+                        <svg class="svg-icon feature-icon" viewBox="0 0 24 24">
+                            <path d="M12 5c.43 0 .84.04 1.25.1C11.73 3.26 9.52 2 7 2c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.52 0 4.73-1.26 5.25-3.1.41.06.82.1 1.23.1 3.31 0 6-2.69 6-6s-2.69-6-6-6z"/>
+                            <path d="M11 14h2v3h-2z"/>
+                        </svg>
+                        <span class="feature-label">天气查询</span>
+                    </div>
+                    <div class="feature-item" onclick="quickAction('装备清单')">
+                        <svg class="svg-icon feature-icon" viewBox="0 0 24 24">
+                            <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/>
+                        </svg>
+                        <span class="feature-label">装备清单</span>
+                    </div>
+                    <div class="feature-item" onclick="quickAction('安全须知')">
+                        <svg class="svg-icon feature-icon" viewBox="0 0 24 24">
+                            <path d="M12 2L1 21h22L12 2zm0 3.25l8.25 14.5H3.75L12 5.25zm-1 4.25v5h2v-5h-2zm0 6.5v-2h2v2h-2z"/>
+                        </svg>
+                        <span class="feature-label">安全须知</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="chat-header">
+                <div>
+                    <div class="header-title">您好, 我是您的徒步行程规划师</div>
+                    <div style="font-size: 13px; color: #666; margin-top: 5px;">我可以帮您规划路线、推荐装备、解答风险问题</div>
+                </div>
+            </div>
+
+             <div class="chat-area" id="chatArea">
+                <div class="message-container" id="messageContainer">
+                    <div class="message agent">
+                        <div class="avatar">
+                            <svg class="svg-icon" viewBox="0 0 24 24">
+                                <path d="M12 2L2 12h3v8h6v-6h2v6h6v-8h3L12 2zm0 18c-3.31 0-6-2.69-6-6 0-3.31 2.69-6 6-6s6 2.69 6 6c-3.31 0-6-2.69-6-6z"/>
+                            </svg>
+                        </div>
+                        <div class="message-content">
+                            <p>您好！我是您的徒步行程规划师，很高兴为您服务！</p>
+                            <p>我可以帮您：</p>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li>定制个性化徒步路线</li>
+                                <li>推荐合适的户外装备</li>
+                                <li>解答徒步安全风险问题</li>
+                                <li>提供专业的行程建议</li>
+                            </ul>
+                            <p style="margin-top: 10px;">请问您有什么需要帮助的吗？</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+             <div class="tools-panel">
+                 <div class="panel-header">
+                     <svg class="svg-icon" viewBox="0 0 24 24" style="width: 20px; height: 20px; margin-right: 8px; color: #667eea;">
+                         <path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14h-2v-2H5v-2h2v-2h2v2h2v-2h2v2h2v2h-2v2h-2v2zm7-10H5V5h14v2z"/>
+                     </svg>
+                     <h3 style="font-size: 13px; font-weight: 600; margin: 0; color: #667eea;">常用工具</h3>
+                 </div>
+                <div class="tools-grid">
+                    <button class="tool-btn" onclick="searchProduct('徒步路线')">路线</button>
+                    <button class="tool-btn" onclick="searchProduct('露营装备')">帐篷</button>
+                    <button class="tool-btn" onclick="searchProduct('登山装备')">攀登</button>
+                    <button class="tool-btn" onclick="searchProduct('徒步服装')">服装</button>
+                    <button class="tool-btn" onclick="searchProduct('安全设备')">安全</button>
+                    <button class="tool-btn" onclick="searchProduct('最新活动')">活动</button>
+                </div>
+            </div>
+
+              <div class="knowledge-base">
+                  <div class="panel-header">
+                      <svg class="svg-icon" viewBox="0 0 24 24" style="width: 20px; height: 20px; margin-right: 8px; color: #2e7d32;">
+                          <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 14H4V6h10v12zm-2-2h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+                      </svg>
+                      <h3 style="font-size: 13px; font-weight: 600; margin: 0; color: #2e7d32;">知识库信息</h3>
+                  </div>
+                  <div class="kb-grid">
+                      <div class="kb-item">
+                          <span class="kb-icon">路线</span>
+                          <span class="kb-count"><span id="kbHikes">128</span> 条</span>
+                      </div>
+                      <div class="kb-item">
+                          <span class="kb-icon">装备</span>
+                          <span class="kb-count"><span id="kbGear">356</span> 款</span>
+                      </div>
+                      <div class="kb-item">
+                          <span class="kb-icon">安全</span>
+                          <span class="kb-count"><span id="kbSafety">89</span> 例</span>
+                      </div>
+                      <div class="kb-item">
+                          <span class="kb-icon">天气</span>
+                          <span class="kb-count"><span id="kbWeather">实时</span></span>
+                      </div>
+                  </div>
+              </div>
+
+            <div class="input-area">
+                <div class="input-container">
+                    <div class="input-wrapper">
+                         <textarea id="userInput" placeholder="请输入您的问题或需求(如: 推荐3天程的徒步路线)..." rows="1"></textarea>
+                         <div class="input-actions">
+                             <button class="action-btn" title="添加文件" onclick="addFile()">
+                                 <svg class="svg-icon" viewBox="0 0 24 24">
+                                     <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-9V3.5L18.5 9H13z"/>
+                                 </svg>
+                             </button>
+                             <button class="action-btn" title="上传图片" onclick="addImage()">
+                                 <svg class="svg-icon" viewBox="0 0 24 24">
+                                     <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                                 </svg>
+                             </button>
+                         </div>
+                     </div>
+                     <button class="send-btn" onclick="sendMessage()" title="发送消息">
+                         <svg class="svg-icon" viewBox="0 0 24 24">
+                             <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                         </svg>
+                     </button>
+                 </div>
+                 <div style="text-align: center; margin-top: 10px; font-size: 12px; color: #999;">
+                     AI助手提示: 输入"/"查看快捷命令 · 按 Enter 发送 · Shift+Enter 换行
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="hideMainMenu()"></div>
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="menu-header">
+            <h2 style="font-size: 18px; font-weight: bold;">用户中心</h2>
+            <button class="close-btn" onclick="hideMainMenu()">×</button>
+        </div>
+
+        <div class="menu-section">
+            <h3>账户信息</h3>
+            <div class="menu-item" onclick="viewProfile()">
+                <div class="item-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </div>
+                <div class="item-info">
+                    <div class="item-title">个人信息</div>
+                    <div class="item-desc">查看编辑个人资料</div>
+                </div>
+                <div style="color: #ccc;">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16">
+                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="menu-item" onclick="viewHistory()">
+                <div class="item-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/>
+                        <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                    </svg>
+                </div>
+                <div class="item-info">
+                    <div class="item-title">行程记录</div>
+                    <div class="item-desc">查看历史行程</div>
+                </div>
+                <div style="color: #ccc;">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16">
+                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="menu-item" onclick="preferences()">
+                <div class="item-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L3.16 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .43-.17.47.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                </div>
+                <div class="item-info">
+                    <div class="item-title">偏好设置</div>
+                    <div class="item-desc">设置徒步偏好</div>
+                </div>
+                <div style="color: #ccc;">
+                    <svg class="svg-icon" viewBox="0 0 24 24" width="16" height="16">
+                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <h3>我的财产</h3>
+            <div class="menu-item">
+                <div class="item-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/>
+                        <path d="M12 6l4 6-4 6-4-6 4-6zm0 9.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                    </svg>
+                </div>
+                <div class="item-info">
+                    <div class="item-title">会员等级</div>
+                    <div class="item-desc" id="menuLevel">白银会员</div>
+                </div>
+            </div>
+            <div class="menu-item">
+                <div class="item-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M11.8 10c-2.27 0-4.8.73-5.28 2.06-.32-.57-1.04-.94-1.52-1.14C4.23 10.46 3 11.38 3 13.78v1.3c0 1.85 1.45 2.93 3 2.93 2.2 0 3.66-1.28 5.34-1.28 1.69 0 3.06 1.28 5.34 1.28 1.56 0 3-.97 3-2.93v-1.3c0-2.4-1.23-3.32-2.7-2.48-.48.2-1.2.57-1.52 1.14-.48-1.33-3-2.06-5.28-2.06zM12 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                        <path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"/>
+                        <path d="M7 10h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"/>
+                    </svg>
+                </div>
+                <div class="item-info">
+                    <div class="item-title">积分余额</div>
+                    <div class="item-desc" id="menuPoints">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <h3>设置</h3>
+            <div class="menu-item" onclick="clearMemory()">
+                <div class="item-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                </div>
+                <div class="item-info">
+                    <div class="item-title">清除记忆</div>
+                    <div class="item-desc">删除用户数据</div>
+                </div>
+            </div>
+            <div class="menu-item" onclick="alert('帮助与反馈功能开发中...')">
+                <div class="item-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24">
+                        <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+                    </svg>
+                </div>
+                <div class="item-info">
+                    <div class="item-title">帮助与反馈</div>
+                    <div class="item-desc">联系客服</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAgent = 'planner';
+        let isTyping = false;
+
+        const agents = {
+            planner: {
+                name: '徒步行程规划师',
+                icon: '',
+                systemPrompt: '你是一位专业的徒步行程规划师,擅长根据用户需求定制个性化的徒步路线。你需要结合户外徒步专业知识、地形地貌、天气条件、用户体能水平等因素,为用户提供科学合理的行程规划建议。'
+            },
+            '客服': {
+                name: '24小时智能客服',
+                icon: '',
+                systemPrompt: '你是一位24小时在线的智能客服,擅长解答客户关于订单、服务、活动等方面的咨询。你需要提供快速、准确、友好的服务响应。'
+            },
+            '装备顾问': {
+                name: '装备推荐顾问',
+                icon: '',
+                systemPrompt: '你是一位专业的装备推荐顾问,熟悉各类户外装备的性能、品牌和使用场景。你需要根据用户的徒步计划、场地条件和预算,推荐最适合的装备组合。'
+            },
+            '安全专家': {
+                name: '徒步安全专家',
+                icon: '',
+                systemPrompt: '你是一位徒步安全专家,具备丰富的户外安全知识和应急处理经验。你需要为用户解答安全风险问题,提供专业的安全建议和应急预案。'
+            },
+            '社群助理': {
+                name: '社群互动助理',
+                icon: '',
+                systemPrompt: '你是一位社群互动助理,擅长组织户外活动和维护社群氛围。你需要帮助用户了解活动信息、加入社群、参与活动组织等。'
+            }
+        };
+
+        function switchAgent(agentKey) {
+            currentAgent = agentKey;
+            const agent = agents[agentKey];
+            
+            document.querySelectorAll('.agent-tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            document.querySelector('.header-title').textContent = agent.name;
+            
+            addSystemMessage(`已切换到 ${agent.name} `);
+        }
+
+        function quickAction(action) {
+            const textarea = document.getElementById('userInput');
+            let message = '';
+            
+            switch(action) {
+                case '热门路线':
+                    message = '请推荐3-5天的热门徒步路线,适合新手';
+                    break;
+                case '天气查询':
+                    message = '查询最近一周的天气情况';
+                    break;
+                case '装备清单':
+                    message = '给我一份徒步必备装备清单';
+                    break;
+                case '安全须知':
+                    message = '徒步过程中需要注意哪些安全事项';
+                    break;
+            }
+            
+            textarea.value = message;
+            textarea.focus();
+        }
+
+        function addFile() {
+            alert('文件上传功能已准备就绪');
+        }
+
+        function addImage() {
+            alert('图片上传功能已准备就绪');
+        }
+
+        function searchProduct(type) {
+            addSystemMessage(`正在检索 ${type}...`);
+            
+            setTimeout(() => {
+                const response = `已为您查找 ${type} 相关信息：
+
+共发现 ${Math.floor(Math.random() * 20 + 5)} 个相关产品
+最新优惠活动: ${Math.floor(Math.random() * 30 + 10)}% off
+热门推荐: ${getRandomProduct(type)}`;
+                addAgentMessage(response);
+            }, 800);
+        }
+
+        function getRandomProduct(type) {
+            const products = {
+                '徒步路线': ['川西环线3日穿越', '张掖丹霞4日行程', '学会武功山5日挑战'],
+                '露营装备': ['牧高笛帐篷', '凯乐石睡袋', '富光保温箱'],
+                '登山装备': ['普拉 defaultManager头灯', '*Climb冰镐', ' climbers岩钉'],
+                '徒步服装': ["凯乐石防风衣", '挪客技术裤', '凯普登山鞋'],
+                '安全设备': ['急救包', '北斗定位器', '紧急搜救包']
+            };
+            return products[type][Math.floor(Math.random() * 3)];
+        }
+
+        function sendMessage() {
+            const textarea = document.getElementById('userInput');
+            const message = textarea.value.trim();
+            
+            if (!message) return;
+            
+            addMessage('user', message);
+            textarea.value = '';
+            textarea.style.height = 'auto';
+            
+            showTyping();
+            
+            try {
+                const config = loadAIConfig() || { provider: 'qwen', model: 'qwen-plus', apiKey: '' }
+                
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: message }],
+                        provider: config.provider,
+                        model: config.model,
+                    })
+                })
+                
+                hideTyping()
+                
+                if (!response.ok) {
+                    throw new Error('API请求失败')
+                }
+                
+                const data = await response.json()
+                
+                if (data.message && data.message.content) {
+                    addAgentMessage(data.message.content)
+                } else {
+                    addSystemMessage('抱歉，未能获取回复内容')
+                }
+            } catch (error) {
+                hideTyping()
+                addSystemMessage(`请求失败: ${error.message}。请检查AI模型配置是否正确。`)
+            }
+        }
+
+        function generateResponse(userMessage) {
+            const agent = agents[currentAgent];
+            let response = '';
+            
+            const lowerMessage = userMessage.toLowerCase();
+            
+            if (currentAgent === 'planner') {
+                if (lowerMessage.includes('路线') || lowerMessage.includes('行程')) {
+                    response = `根据您的需求，我为您推荐以下徒步路线方案：
+
+【推荐路线方案】
+
+路线名称：[根据您的需求自动生成]
+行程时间：建议 3-5 天
+难度等级：★★★☆☆ (中等难度)
+
+【行程安排】
+第一天：起点→营地1 (适应行军)
+第二天：营地1→营地2 (高强度徒步)
+第三天：营地2→ 返回
+
+【专业建议】
+- 建议携带：登山杖、头灯、备用衣物
+- 注意高原反应预防
+- 提前查看天气预报
+
+需要我为您详细规划某条具体路线吗？`;
+                } else if (lowerMessage.includes('装备') || lowerMessage.includes('背包')) {
+                    response = `关于装备推荐，我为您提供以下建议：
+
+【核心装备清单】
+
+【必选装备】
+- 登山鞋：防滑防水，提前磨合
+- 背包：40-60L，根据行程天数
+- 防护衣物：分层穿衣系统
+
+【建议装备】
+- 登山杖：减少膝盖压力
+- 头灯：带备用电池
+- 保温水壶：1-2L容量
+
+需要我为您推荐具体品牌和型号吗？`;
+                } else if (lowerMessage.includes('安全') || lowerMessage.includes('风险')) {
+                    response = `安全是徒步旅行的首要考虑因素，我为您提供以下安全建议：
+
+【安全注意事项】
+
+【行前准备】
+- 了解路线难度和自身能力匹配
+- 查询天气预报，避免恶劣天气
+- 告知家人朋友行程计划
+
+【途中安全】
+- 保持团队距离，互相照应
+- 定时补充水分和能量
+- 注意身体信号，及时休息
+
+急救知识和应急联系方式已准备，需要我详细说明吗？`;
+                } else {
+                    response = `您好，我是您的徒步行程规划师！
+
+我可以帮您：
+- 设计个性化徒步路线
+- 推荐合适的户外装备
+- 解答安全风险问题
+- 提供专业行程建议
+
+请告诉我您的具体需求，比如：
+- 您打算什么时候出发？
+- 希望徒步几天？
+- 体能水平如何？
+- 有偏好的地形或风景吗？`;
+                }
+            } else if (currentAgent === '客服') {
+                response = `您好！这里是 24 小时智能客服
+
+我已收到您的咨询："${userMessage}"
+
+根据您的问题，我为您查询到：
+
+【订单状态】查询中...
+【价格政策】可提供多种方案
+【客服热线】400-XXX-XXXX (24小时)
+
+需要人工客服接入吗？`;
+            } else if (currentAgent === '装备顾问') {
+                response = `您好！这里是装备推荐顾问
+
+根据您的需求 "${userMessage}"，为您推荐装备：
+
+【推荐装备组合】
+
+ hiking Season: [品牌] [型号]
+- 价格：¥XXX
+- 优势：轻量化、防水、透气
+- 用户评分：★★★★★
+
+对比方案：
+- Budget选项：¥XXX
+- Pro选项：¥XXX
+
+需要我为您提供详细参数和购买链接吗？`;
+            } else if (currentAgent === '安全专家') {
+                response = `您好！这里是徒步安全专家
+
+关于 "${userMessage}" 的安全建议：
+
+【风险评估】
+
+ 风险等级：★★★
+
+ 安全措施：
+1. 行前准备：[具体建议]
+2. 途中防护：[具体建议]
+3. 应急处理：[具体建议]
+
+保险建议：推荐购买户外运动保险
+
+需要我为您提供详细的应急预案吗？`;
+            } else {
+                response = `您好！这里是社群互动助理
+
+关于 "${userMessage}"，
+
+【社群活动】
+- 每周组织户外活动
+- 会员专属活动
+- 主题徒步活动
+
+【加入我们】
+- 微信社群：扫码加入
+- 微博：@户外徒步社
+- 小红书：搜索#徒步旅行
+
+需要了解最近的活动吗？`;
+            }
+            
+            return response;
+        }
+
+        function addMessage(role, content) {
+            const container = document.getElementById('messageContainer');
+            const avatar = role === 'user' ? ':user' : '';
+            const cssClass = role;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.innerHTML = `
+                <div class="avatar">${role === 'user' ? '' : agents[currentAgent].icon}</div>
+                <div class="message-content">${formatMessage(content)}</div>
+            `;
+            
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addAgentMessage(content) {
+            addMessage('agent', content);
+        }
+
+        function addSystemMessage(content) {
+            const container = document.getElementById('messageContainer');
+            
+            const systemDiv = document.createElement('div');
+            systemDiv.style.textAlign = 'center';
+            systemDiv.style.margin = '15px 0';
+            systemDiv.innerHTML = `<span style="background: #e0e0e0; padding: 5px 15px; border-radius: 20px; font-size: 12px; color: #666;">ℹ️ ${content}</span>`;
+            
+            container.appendChild(systemDiv);
+            scrollToBottom();
+        }
+
+        function formatMessage(text) {
+            let html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function scrollToBottom() {
+            const chatArea = document.getElementById('chatArea');
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function showTyping() {
+            isTyping = true;
+            document.getElementById('typingIndicator').style.display = 'flex';
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            isTyping = false;
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function showMainMenu() {
+            document.getElementById('overlay').classList.add('open');
+            document.getElementById('sidebarMenu').classList.add('open');
+        }
+
+        function hideMainMenu() {
+            document.getElementById('overlay').classList.remove('open');
+            document.getElementById('sidebarMenu').classList.remove('open');
+        }
+
+        function updateTripCount() {
+            userState.trips++;
+            saveUserState();
+            initUserPanel();
+        }
+
+        document.getElementById('userInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        document.getElementById('userInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        let kbData = {
+            hikes: 128,
+            gear: 356,
+            safety: 89,
+            weather: 1
+        };
+
+        const userState = {
+            id: localStorage.getItem('user_id') || 'user_' + Date.now().toString().slice(-6),
+            name: localStorage.getItem('user_name') || '徒步爱好者',
+            level: parseInt(localStorage.getItem('user_level')) || 1,
+            avatar: localStorage.getItem('user_avatar') || '徒步',
+            trips: parseInt(localStorage.getItem('user_trips')) || 0,
+            rating: parseFloat(localStorage.getItem('user_rating')) || 5.0,
+            points: parseInt(localStorage.getItem('user_points')) || 0,
+            preferences: JSON.parse(localStorage.getItem('user_preferences') || JSON.stringify({
+                terrain: '山地',
+                difficulty: '中级',
+                gear: '高山杖',
+                fitness: '良好'
+            })),
+            memory: JSON.parse(localStorage.getItem('user_memory') || JSON.stringify({
+                lastRoute: null,
+                favoriteSeason: '秋季',
+                tripCount: 0,
+                lastPing: Date.now()
+            }))
+        };
+
+        function initUserPanel() {
+            document.getElementById('userAvatar').textContent = userState.avatar;
+            document.getElementById('userName').textContent = userState.name;
+            
+            const levelNames = ['露n初学者', '白银会员', '黄金会员', '黑金会员', '钻石会员'];
+            const userLevel = levelNames[userState.level] || '铜牌会员';
+            document.getElementById('userLevel').textContent = userLevel;
+            document.getElementById('menuLevel').textContent = userLevel;
+            
+            document.getElementById('userTripsDisplay').textContent = userState.trips;
+            document.getElementById('menuPoints').textContent = userState.points;
+            document.getElementById('userRating').textContent = userState.rating.toFixed(1);
+            document.getElementById('userPoints').textContent = userState.points;
+        }
+
+        function updateUserField(field, value) {
+            userState[field] = value;
+            saveUserState();
+            initUserPanel();
+        }
+
+        function saveUserState() {
+            localStorage.setItem('user_id', userState.id);
+            localStorage.setItem('user_name', userState.name);
+            localStorage.setItem('user_level', userState.level);
+            localStorage.setItem('user_avatar', userState.avatar);
+            localStorage.setItem('user_trips', userState.trips);
+            localStorage.setItem('user_rating', userState.rating);
+            localStorage.setItem('user_points', userState.points);
+            localStorage.setItem('user_preferences', JSON.stringify(userState.preferences));
+            localStorage.setItem('user_memory', JSON.stringify(userState.memory));
+        }
+
+        function updateMemory(key, value) {
+            userState.memory[key] = value;
+            userState.memory.lastPing = Date.now();
+            saveUserState();
+        }
+
+        function addButtonToMemory(key, value) {
+            const memoryGrid = document.getElementById('memoryGrid');
+            const item = document.createElement('div');
+            item.className = 'memory-item';
+            item.innerHTML = `
+                <div class="memory-dot"></div>
+                <span class="memory-label">${key}</span>
+                <span class="memory-value">${value}</span>
+            `;
+            memoryGrid.appendChild(item);
+            userState.preferences[key] = value;
+            saveUserState();
+            addSystemMessage(`已记忆: "${key}" = "${value}"`);
+        }
+
+        function viewProfile() {
+            alert(`用户资料\n\n姓名: ${userState.name}\nID: ${userState.id}\n等级: ${document.getElementById('userLevel').textContent}\n\n共有行程: ${userState.trips} 次\n当前评分: ${userState.rating} \n可用积分: ${userState.points}`);
+        }
+
+        function viewHistory() {
+            if (userState.trips === 0) {
+                alert('您暂无行程记录\n\n开始您的第一次徒步旅程,让AI为您规划最佳路线!');
+            } else {
+                alert(`行程记录 (共${userState.trips}次)\n\n上次行程: ${userState.memory.lastRoute || '未记录'}\n常用季节: ${userState.memory.favoriteSeason}\n\n点击快速查询历史路线...`);
+            }
+        }
+
+        function preferences() {
+            const pref = prompt('设置偏好(格式: 地形=山地, 难度=中级)\n\n示例:\nterrain=山地\ndifficulty=高级\ngear=登山杖\nfitness=优秀', 
+                'terrain=' + userState.preferences.terrain);
+            if (pref) {
+                const parts = pref.split('=');
+                if (parts.length === 2) {
+                    const key = parts[0].trim() === 'terrain' ? 'terrain' :
+                                parts[0].trim() === 'difficulty' ? 'difficulty' :
+                                parts[0].trim() === 'gear' ? 'gear' : 'fitness';
+                    const value = parts[1].trim();
+                    userState.preferences[key] = value;
+                    saveUserState();
+                    initUserPanel();
+                    addSystemMessage(`偏好已更新: ${key} = ${value}`);
+                }
+            }
+        }
+
+        function clearMemory() {
+            if (confirm('确认清除所有用户记忆? 此操作不可恢复!')) {
+                localStorage.removeItem('user_preferences');
+                localStorage.removeItem('user_memory');
+                userState.preferences = {
+                    terrain: '山地',
+                    difficulty: '中级',
+                    gear: '高山杖',
+                    fitness: '良好'
+                };
+                userState.memory = {
+                    lastRoute: null,
+                    favoriteSeason: '秋季',
+                    tripCount: 0,
+                    lastPing: Date.now()
+                };
+                saveUserState();
+                initUserPanel();
+                addSystemMessage('已清除用户记忆');
+            }
+        }
+
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                kbData.hikes += Math.floor(Math.random() * 3);
+                document.getElementById('kbHikes').textContent = kbData.hikes;
+            }
+        }, 30000);
+
+        initUserPanel();
+
+        // AI Configuration Functions
+        const aiConfigModels = {
+            qwen: ['qwen-plus', 'qwen-max', 'qwen-turbo', 'qwen-long'],
+            zhipu: ['glm-4-plus', 'glm-4-air', 'glm-4-flash', 'chatglm_turbo'],
+            openai: ['gpt-4o-mini', 'gpt-4o', 'gpt-3.5-turbo'],
+            deepseek: ['deepseek-chat', 'deepseek-coder'],
+            baichuan: ['Baichuan4', 'Baichuan3-Turbo', 'Baichuan3-Turbo-128k'],
+            xunfei: ['generalv3.5', 'generalv3', 'generalv2'],
+        }
+
+        function loadAIConfig() {
+            try {
+                const stored = localStorage.getItem('ai_config')
+                return stored ? JSON.parse(stored) : null
+            } catch {
+                return null
+            }
+        }
+
+        function saveAIConfig() {
+            const provider = document.getElementById('aiProviderSelect').value
+            const model = document.getElementById('aiModelSelect').value
+            const apiKey = document.getElementById('apiKeyInput').value.trim()
+            
+            const config = { provider, model, apiKey }
+            localStorage.setItem('ai_config', JSON.stringify(config))
+            addSystemMessage('AI模型配置已保存')
+        }
+
+        function resetAIConfig() {
+            const defaultConfig = { provider: 'qwen', model: 'qwen-plus', apiKey: '' }
+            localStorage.setItem('ai_config', JSON.stringify(defaultConfig))
+            loadAIConfigUI()
+            addSystemMessage('AI模型配置已恢复默认')
+        }
+
+        function toggleAIConfig() {
+            const content = document.getElementById('aiConfigContent')
+            const icon = document.getElementById('aiConfigToggleIcon')
+            if (content.style.display === 'none') {
+                content.style.display = 'block'
+                icon.textContent = '▲'
+            } else {
+                content.style.display = 'none'
+                icon.textContent = '▼'
+            }
+        }
+
+        function updateAIModelList(provider) {
+            const modelSelect = document.getElementById('aiModelSelect')
+            const models = aiConfigModels[provider] || []
+            modelSelect.innerHTML = models.map(m => 
+                `<option value="${m}">${getModelName(m)}</option>`
+            ).join('')
+        }
+
+        function getModelName(modelId) {
+            const names = {
+                'qwen-plus': 'Qwen-Plus', 'qwen-max': 'Qwen-Max', 'qwen-turbo': 'Qwen-Turbo', 'qwen-long': 'Qwen-Long',
+                'glm-4-plus': 'GLM-4-Plus', 'glm-4-air': 'GLM-4-Air', 'glm-4-flash': 'GLM-4-Flash', 'chatglm_turbo': 'ChatGLM-Turbo',
+                'gpt-4o-mini': 'GPT-4o-mini', 'gpt-4o': 'GPT-4o', 'gpt-3.5-turbo': 'GPT-3.5 Turbo',
+                'deepseek-chat': 'DeepSeek-Chat', 'deepseek-coder': 'DeepSeek-Coder',
+                'Baichuan4': 'Baichuan4', 'Baichuan3-Turbo': 'Baichuan3-Turbo', 'Baichuan3-Turbo-128k': 'Baichuan3-Turbo-128k',
+                'generalv3.5': '星火V3.5', 'generalv3': '星火V3', 'generalv2': '星火V2',
+            }
+            return names[modelId] || modelId
+        }
+
+        function loadAIConfigUI() {
+            const config = loadAIConfig()
+            if (config) {
+                document.getElementById('aiProviderSelect').value = config.provider || 'qwen'
+                document.getElementById('aiModelSelect').value = config.model || 'qwen-plus'
+                document.getElementById('apiKeyInput').value = config.apiKey || ''
+            }
+        }
+
+        // Load AI config on page load
+        loadAIConfigUI()
+    </script>
+</body>
+</html>

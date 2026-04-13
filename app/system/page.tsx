@@ -76,6 +76,7 @@ export default function SystemPage() {
     const [sidebarOpen, setSidebarOpen] = useState(false)
     const [location, setLocation] = useState<{ lat: number; lon: number; province: string; city: string; district: string } | null>(null)
     const [locationLoading, setLocationLoading] = useState(false)
+    const [currentTime, setCurrentTime] = useState('')
     const [isMobile, setIsMobile] = useState(false)
     const [mounted, setMounted] = useState(false)
     const [showSettings, setShowSettings] = useState(false)
@@ -149,6 +150,19 @@ export default function SystemPage() {
         window.addEventListener('resize', checkMobile)
         return () => window.removeEventListener('resize', checkMobile)
     }, [router])
+
+    // 更新时间
+    useEffect(() => {
+        const updateTime = () => {
+            const now = new Date()
+            const hours = String(now.getHours()).padStart(2, '0')
+            const minutes = String(now.getMinutes()).padStart(2, '0')
+            setCurrentTime(`${hours}:${minutes}`)
+        }
+        updateTime()
+        const timer = setInterval(updateTime, 1000)
+        return () => clearInterval(timer)
+    }, [])
 
     const fetchUser = async () => {
         if (!token) return
@@ -397,6 +411,7 @@ export default function SystemPage() {
                     <h1 className="logo">🏔️ 徒步中国</h1>
                 </div>
                 <div className="header-right">
+                    <div className="time-display">{currentTime}</div>
                     <button 
                         className={`location-btn ${location ? 'active' : ''}`}
                         onClick={getLocation}
